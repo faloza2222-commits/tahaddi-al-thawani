@@ -2,9 +2,23 @@
 
 لعبة جماعية لايف: الحكم يحدد رقم بالثواني، وكل لاعب يحاول يدوس البازر عند الرقم ده بالظبط من غير ما يشوف عداد. الأقرب يكسب نقطة.
 
-## التشغيل على جهازك
+## الرابط
 
-محتاج Node.js 18 أو أحدث.
+اللعبة منشورة على Cloudflare Workers (خطة مجانية): https://tahaddi-al-thawani.faloza2222.workers.dev
+
+## النشر على Cloudflare
+
+محتاج Node.js 20 أو أحدث وحساب Cloudflare مجاني.
+
+```
+npm install
+npx wrangler login
+npm run cf:deploy
+```
+
+كل الرومات عايشة في Durable Object واحد (`GameHub`)، والملفات الثابتة من فولدر `public`. لتجربة نسخة Cloudflare على جهازك: `npm run cf:dev`.
+
+## التشغيل على جهازك من غير Cloudflare
 
 ```
 npm install
@@ -13,24 +27,10 @@ npm start
 
 افتح `http://localhost:3000`. الموبايلات اللي على نفس الواي فاي تقدر تدخل على `http://IP-الجهاز:3000`.
 
-## رابط HTTPS يفتح عند الكل (نشر مجاني)
-
-**Render** (أسهل طريقة):
-1. ارفع الفولدر ده على مستودع GitHub.
-2. من render.com اختار New ← Blueprint واختار المستودع (ملف `render.yaml` جاهز)، أو New ← Web Service بأمر بناء `npm install` وأمر تشغيل `node server.js`.
-3. هتاخد رابط زي `https://tahaddi-al-thawani.onrender.com` تبعته للاعبين.
-
-> الخطة المجانية في Render بتنام بعد فترة من غير استخدام، وأول فتحة بعدها بتاخد حوالي 30 ثانية.
-
-**أو نفق سريع من جهازك** (من غير حساب):
-```
-npm start
-cloudflared tunnel --url http://localhost:3000
-```
-هيطبع رابط `https://….trycloudflare.com` يشتغل طول ما الجهاز والأمر شغالين.
-
 ## الملفات
-- `server.js`: سيرفر HTTP + WebSocket، وفيه منطق الرومات والجولات والنتائج.
+- `game.mjs`: منطق اللعبة كله (الرومات، الجولات، النتائج، النقاط). مشترك بين النسختين.
+- `worker.mjs` و `wrangler.jsonc`: نسخة Cloudflare Workers.
+- `server.mjs`: سيرفر Node للتشغيل على جهازك.
 - `public/index.html`، `public/style.css`، `public/app.js`: الواجهة (حكم ولاعب).
 
 ## إزاي التوقيت دقيق
