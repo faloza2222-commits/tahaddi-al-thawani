@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#e5352b">
+<title>تحدي تثبيت الثواني</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="net" class="net" hidden>بنحاول نرجّع الاتصال…</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= الشاشة الرئيسية ================= -->
+<main id="v-home" class="view">
+  <header class="hero">
+    <div class="hero-in">
+      <div class="clock" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="44" fill="none" stroke="currentColor" stroke-width="8"/><rect x="50" y="6" width="20" height="12" rx="3" fill="currentColor"/><path class="hand" d="M60 64 L60 30" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="64" r="6" fill="currentColor"/></svg>
+      </div>
+      <h1>تحدي تثبيت الثواني</h1>
+      <p>الحكم يختار رقم. انت تعدّ في دماغك من غير عداد، وتدوس البازر لما تحس إنك وصلت. الأقرب يكسب.</p>
+    </div>
+  </header>
+
+  <section class="cards">
+    <form id="f-join" class="card" autocomplete="off">
+      <h2>ادخل كلاعب</h2>
+      <label for="in-name">اسمك</label>
+      <input id="in-name" maxlength="20" placeholder="مثلًا: أحمد" enterkeyhint="next">
+      <label for="in-code">كود الروم</label>
+      <input id="in-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 أرقام" class="code-in" enterkeyhint="go">
+      <p id="join-err" class="err" role="alert"></p>
+      <button class="btn primary big" type="submit">ادخل الروم</button>
+    </form>
+
+    <div class="card">
+      <h2>أو كن الحكم</h2>
+      <p class="muted">هتنشئ روم جديدة وتاخد كود تشاركه مع اللاعبين، وتتحكم في الجولات من موبايلك.</p>
+      <button id="b-create" class="btn dark big" type="button">أنشئ روم جديدة</button>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>إزاي تتلعب</h2>
+    <ol class="steps">
+      <li><b>الحكم يحدد الهدف</b><span>3 أو 5 أو 7 ثواني، أو أي رقم لحد 30 وبأنصاف الثواني.</span></li>
+      <li><b>عد تنازلي 3-2-1</b><span>بيظهر عند الكل في نفس اللحظة، وبعده إشارة البدء.</span></li>
+      <li><b>عدّ في خيالك ودوس</b><span>مفيش عداد قدامك. وقتك بيتحسب على جهازك فسرعة النت ما بتأثرش.</span></li>
+      <li><b>الأقرب يكسب نقطة</b><span>سواء قبل الرقم أو بعده، والنقاط بتتجمع عبر الجولات.</span></li>
+    </ol>
+  </section>
+</main>
+
+<!-- ================= شاشة الحكم ================= -->
+<main id="v-host" class="view" hidden>
+  <header class="bar">
+    <div class="bar-code">
+      <span class="muted sm">كود الروم</span>
+      <button id="h-code" class="code-big" type="button" title="انسخ الكود">------</button>
+    </div>
+    <div class="bar-act">
+      <button id="h-share" class="btn ghost sm-btn" type="button">شارك الرابط</button>
+      <button id="h-qr" class="btn ghost sm-btn" type="button">QR</button>
+    </div>
+  </header>
+  <div id="h-qrbox" class="qrbox" hidden><div id="h-qrimg"></div><p class="muted sm" id="h-link"></p></div>
+
+  <section class="stage host-stage" id="h-stage">
+    <div id="h-results" class="panel" hidden></div>
+
+    <div id="h-lobby" class="panel">
+      <h2>اختار الهدف</h2>
+      <div class="chips" id="h-chips"></div>
+      <div class="custom">
+        <label for="h-custom">رقم مخصص (1 – 30)</label>
+        <div class="stepper">
+          <button type="button" class="btn ghost" id="h-minus" aria-label="ناقص نص ثانية">−</button>
+          <input id="h-custom" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="3">
+          <button type="button" class="btn ghost" id="h-plus" aria-label="زائد نص ثانية">+</button>
+          <button type="button" class="btn ghost" id="h-rand">عشوائي</button>
+        </div>
+      </div>
+      <p class="target-line">الهدف: <b id="h-target">3</b> ثانية</p>
+      <p id="h-err" class="err" role="alert"></p>
+      <button id="h-start" class="btn primary huge" type="button">ابدأ الجولة</button>
+      <p id="h-hint" class="muted sm center"></p>
+    </div>
+
+    <div id="h-live" class="panel live" hidden>
+      <p class="muted center" id="h-live-label">الجولة <span id="h-round"></span> · الهدف <b id="h-live-target"></b> ث</p>
+      <div class="timer" id="h-timer">0.00</div>
+      <div class="meter"><div class="meter-fill" id="h-meter"></div><div class="meter-mark" title="الهدف"></div></div>
+      <p class="center" id="h-pressed"></p>
+      <div class="row">
+        <button id="h-end" class="btn dark big" type="button">أنهِ الجولة</button>
+        <button id="h-cancel" class="btn ghost big" type="button" hidden>إلغاء</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="side">
+    <div class="panel">
+      <div class="panel-head"><h2>اللاعبين <span id="h-count" class="pill"></span></h2></div>
+      <ul id="h-players" class="plist"></ul>
+      <p id="h-noplayers" class="muted sm">لسه محدش دخل. ابعت الكود للاعبين.</p>
+    </div>
+    <div class="panel" id="h-histbox" hidden>
+      <h2>سجل الجولات</h2>
+      <ol id="h-history" class="hist"></ol>
+    </div>
+    <div class="row wrap">
+      <button id="h-reset" class="btn ghost" type="button">صفّر النقاط</button>
+      <button id="h-close" class="btn ghost danger" type="button">اقفل الروم</button>
+    </div>
+  </section>
+</main>
+
+<!-- ================= شاشة اللاعب ================= -->
+<main id="v-player" class="view" hidden>
+  <header class="bar">
+    <div>
+      <div class="pname" id="p-name"></div>
+      <div class="muted sm">روم <span id="p-code"></span></div>
+    </div>
+    <div class="pscore"><span id="p-score">0</span><small>نقطة</small></div>
+  </header>
+
+  <section class="pstage" id="p-stage">
+    <div class="ptarget" id="p-target-wrap">الهدف <b id="p-target">3</b> ثانية</div>
+    <div class="pmsg" id="p-msg"></div>
+    <button id="p-buzz" class="buzz" type="button" disabled aria-label="بازر">
+      <span class="buzz-cap"><span id="p-buzz-txt">استنى</span></span>
+    </button>
+    <p class="muted center sm" id="p-sub"></p>
+  </section>
+
+  <section id="p-results" class="panel pres" hidden></section>
+
+  <section class="panel">
+    <h2>الترتيب العام</h2>
+    <ul id="p-board" class="plist"></ul>
+  </section>
+  <div class="row center-row"><button id="p-leave" class="btn ghost" type="button">اخرج من الروم</button></div>
+</main>
+
+<!-- ================= شاشة النهاية ================= -->
+<main id="v-msg" class="view" hidden>
+  <div class="card msg-card">
+    <h2 id="m-title"></h2>
+    <p id="m-text" class="muted"></p>
+    <button id="m-home" class="btn primary big" type="button">الرئيسية</button>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
